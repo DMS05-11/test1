@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Todo App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes checkmark {
+            0% {
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        :root {
+            --bg-gradient-light: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-gradient-dark: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent-color: #667eea;
+            --accent-light: #818cf8;
+            --accent-hover: #5568d3;
+            --success-color: #10b981;
+            --success-light: #6ee7b7;
+            --delete-color: #ef4444;
+            --delete-hover: #dc2626;
+            --transition-duration: 0.35s;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+            --accent-color: #818cf8;
+            --accent-light: #a5b4fc;
+            --accent-hover: #6366f1;
+            --success-color: #10b981;
+            --success-light: #6ee7b7;
+            --delete-color: #ef4444;
+            --delete-hover: #dc2626;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.24);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.24);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.24);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-gradient-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            transition: background var(--transition-duration) ease;
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] body {
+            background: var(--bg-gradient-dark);
+        }
+
+        .container {
+            background: var(--bg-primary);
+            padding: 48px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 600px;
+            animation: slideInUp 0.5s ease;
+            transition: background-color var(--transition-duration), 
+                        color var(--transition-duration), 
+                        box-shadow var(--transition-duration);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+            animation: slideInDown 0.5s ease;
+        }
+
+        h1 {
+            color: var(--text-primary);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            flex: 1;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            font-size: 22px;
+            transition: all var(--transition-duration) ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.98);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 36px;
+            animation: slideInUp 0.6s ease;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all var(--transition-duration) ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        #todoInput::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        #todoInput:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: var(--bg-primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), var(--shadow-md);
+        }
+
+        #addBtn {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-duration) ease;
+            box-shadow: var(--shadow-md);
+            min-width: 100px;
+            font-family: inherit;
+            letter-spacing: -0.3px;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--accent-hover), var(--accent-color));
+        }
+
+        #addBtn:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-md);
+        }
+
+        #todoList {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.5s ease 0.1s both;
+            margin-bottom: 24px;
+        }
+
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            transition: all var(--transition-duration) ease;
+            animation: slideInUp 0.4s ease;
+            gap: 12px;
+        }
+
+        .todo-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px -2px rgba(102, 126, 234, 0.15);
+        }
+
+        .todo-item.removing {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        .todo-item.completed {
+            border-color: var(--success-color);
+        }
+
+        .todo-item.completed:hover {
+            background: rgba(16, 185, 129, 0.05);
+            box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.15);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--success-color);
+            transition: all var(--transition-duration) ease;
+        }
+
+        .checkbox:checked {
+            animation: checkmark 0.3s ease;
+        }
+
+        .todo-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .todo-text {
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+            flex: 1;
+            transition: all var(--transition-duration) ease;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .todo-item.completed .todo-text {
+            color: var(--text-tertiary);
+            text-decoration: line-through;
+            text-decoration-color: var(--success-color);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+        }
+
+        .delete-btn {
+            padding: 8px 12px;
+            background: var(--delete-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all var(--transition-duration) ease;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+            letter-spacing: -0.3px;
+            font-family: inherit;
+        }
+
+        .delete-btn:hover {
+            background: var(--delete-hover);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.1);
+        }
+
+        .delete-btn:active {
+            transform: scale(0.98);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-tertiary);
+            padding: 48px 24px;
+            font-style: italic;
+            transition: color var(--transition-duration) ease;
+            animation: fadeIn 0.4s ease;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.6;
+            display: block;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), var(--success-light));
+            border-radius: 2px;
+            transition: width var(--transition-duration) ease;
+            width: 0%;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: -0.2px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            color: var(--accent-color);
+            font-weight: 700;
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 32px 20px;
+                border-radius: 16px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .header {
+                margin-bottom: 32px;
+            }
+
+            .input-container {
+                margin-bottom: 28px;
+                gap: 10px;
+            }
+
+            #todoInput {
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+
+            #addBtn {
+                padding: 12px 20px;
+                font-size: 15px;
+                min-width: 90px;
+            }
+
+            .todo-item {
+                padding: 14px 14px;
+                font-size: 14px;
+                gap: 10px;
+            }
+
+            .delete-btn {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+
+            .empty-message {
+                padding: 36px 16px;
+                font-size: 15px;
+            }
+
+            .empty-icon {
+                font-size: 40px;
+            }
+
+            .stats {
+                font-size: 11px;
+            }
+
+            .stat-number {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✓ My Todo List</h1>
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+        </div>
+        
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="todoInput" 
+                placeholder="Add a new task..."
+                autocomplete="off"
+            >
+            <button id="addBtn">Add</button>
+        </div>
+
+        <ul id="todoList"></ul>
+        <div id="emptyMessage" class="empty-message">
+            <span class="empty-icon">📝</span>
+            <div>No todos yet. Create one to get started!</div>
+        </div>
+
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number" id="totalCount">0</span>
+                <div>Total</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="completedCount">0</span>
+                <div>Completed</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="remainingCount">0</span>
+                <div>Remaining</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const emptyMessage = document.getElementById('emptyMessage');
+        const themeToggle = document.getElementById('themeToggle');
+        const progressFill = document.getElementById('progressFill');
+        const totalCount = document.getElementById('totalCount');
+        const completedCount = document.getElementById('completedCount');
+        const remainingCount = document.getElementById('remainingCount');
+
+        // Load todos from localStorage
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+        // Initialize theme on page load
+        initializeTheme();
+
+        // Render todos on page load
+        renderTodos();
+
+        // Add todo on button click
+        addBtn.addEventListener('click', addTodo);
+
+        // Add todo on Enter key press
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // Theme toggle event listener
+        themeToggle.addEventListener('click', toggleTheme);
+
+        function addTodo() {
+            const text = todoInput.value.trim();
+            
+            if (text === '') {
+                todoInput.focus();
+                return;
+            }
+
+            const todo = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            todos.push(todo);
+            saveTodos();
+            renderTodos();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        function deleteTodo(id) {
+            const todoItem = document.querySelector(`[data-id="${id}"]`);
+            if (todoItem) {
+                todoItem.classList.add('removing');
+                setTimeout(() => {
+                    todos = todos.filter(todo => todo.id !== id);
+                    saveTodos();
+                    renderTodos();
+                }, 300);
+            }
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(todo => 
+                todo.id === id ? { ...todo, completed: !todo.completed } : todo
+            );
+            saveTodos();
+            renderTodos();
+        }
+
+        function updateProgress() {
+            if (todos.length === 0) {
+                progressFill.style.width = '0%';
+                totalCount.textContent = '0';
+                completedCount.textContent = '0';
+                remainingCount.textContent = '0';
+                return;
+            }
+            
+            const completed = todos.filter(todo => todo.completed).length;
+            const percentage = (completed / todos.length) * 100;
+            progressFill.style.width = percentage + '%';
+            
+            totalCount.textContent = todos.length;
+            completedCount.textContent = completed;
+            remainingCount.textContent = todos.length - completed;
+        }
+
+        function renderTodos() {
+            todoList.innerHTML = '';
+
+            if (todos.length === 0) {
+                emptyMessage.style.display = 'block';
+                updateProgress();
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+
+            todos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                li.setAttribute('data-id', todo.id);
+                li.style.animationDelay = `${index * 0.05}s`;
+                li.innerHTML = `
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" class="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id})">
+                    </div>
+                    <div class="todo-content">
+                        <span class="todo-text">${escapeHtml(todo.text)}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                `;
+                todoList.appendChild(li);
+            });
+
+            updateProgress();
+        }
+
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Theme management functions
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('app-theme');
+            
+            if (savedTheme) {
+                // Use saved theme
+                setTheme(savedTheme);
+            } else {
+                // Check system preference
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                setTheme(prefersDark ? 'dark' : 'light');
+            }
+        }
+
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                themeToggle.title = 'Switch to light theme';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                themeToggle.title = 'Switch to dark theme';
+            }
+            localStorage.setItem('app-theme', theme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = localStorage.getItem('app-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        }
+    </script>
+</body>
+</html>
